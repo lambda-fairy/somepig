@@ -1,6 +1,6 @@
 # "Some pig!"
 
-Somepig is a web server that's optimized for working on static sites.
+Somepig is a development web server for static sites.
 It's deliberately opinionated and exposes minimal configuration.
 
 ## Features
