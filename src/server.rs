@@ -96,11 +96,7 @@ pub(crate) async fn run() -> Result<(), Box<dyn Error>> {
         .fallback(get(serve_file))
         .with_state(state);
 
-    let host = if args.public {
-        "::"
-    } else {
-        "::ffff:127.0.0.1"
-    };
+    let host = if args.public { "::" } else { "::1" };
     let listener = TcpListener::bind((host, 0)).await?;
     let address = listener.local_addr()?;
     println!("Serving {} at http://{}", args.directory.display(), address);
