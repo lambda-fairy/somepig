@@ -13,6 +13,8 @@ It's deliberately opinionated and exposes minimal configuration.
 
 - **Hot reload** with filesystem watching.
 
+- **Opens web browser automatically.**
+
 [cap-std]: https://github.com/cap-std/cap-std
 
 ## Non-features
@@ -29,4 +31,4 @@ somepig [--public] DIRECTORY
 Binds to `localhost` under an arbitrary port and serves files under `DIRECTORY`.
 If `--public` is provided, binds to the wildcard interface instead.
 
-Hot reload is enabled by default and cannot be disabled.
+Hot reload and browser opening are enabled by default and cannot be disabled.

@@ -135,12 +135,10 @@ pub(crate) async fn run() -> Result<(), Box<dyn Error>> {
     let host = if args.public { "0.0.0.0" } else { "127.0.0.1" };
     let listener = TcpListener::bind((host, 0)).await?;
     let address = listener.local_addr()?;
-    println!(
-        "Serving {} at http://{}:{}",
-        args.directory.display(),
-        host,
-        address.port()
-    );
+    println!("Serving {} at http://{}", args.directory.display(), address);
+    if let Err(error) = open::that_detached(format!("http://{address}")) {
+        eprintln!("failed to open browser: {error}");
+    }
     axum::serve(listener, app).await?;
     Ok(())
 }
