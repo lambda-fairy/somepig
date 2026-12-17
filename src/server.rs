@@ -44,7 +44,7 @@ struct ReloadQuery {
 
 async fn reload(State(state): State<AppState>, Query(query): Query<ReloadQuery>) -> Response {
     let mut receiver = state.reload_rx.clone();
-    if *receiver.borrow() != query.generation {
+    if *receiver.borrow_and_update() != query.generation {
         return Response::new(Body::from("reload"));
     }
 
