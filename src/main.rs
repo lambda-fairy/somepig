@@ -2,6 +2,7 @@ use std::error::Error;
 
 mod cli;
 mod filesystem;
+mod reload;
 mod server;
 
 #[tokio::main]
