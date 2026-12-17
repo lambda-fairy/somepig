@@ -1,4 +1,4 @@
-use std::{error::Error, io, path::Path, sync::Arc};
+use std::{error::Error, io, path::Path, sync::Arc, time::Duration};
 
 use axum::{
     Router,
@@ -9,7 +9,10 @@ use axum::{
     routing::get,
 };
 use futures_util::{StreamExt, stream};
-use notify::{RecommendedWatcher, RecursiveMode, Watcher};
+use notify_debouncer_mini::{
+    DebouncedEventBatch, Debouncer, new_debouncer,
+    notify::{RecommendedWatcher, RecursiveMode},
+};
 use serde::Deserialize;
 use tokio::{net::TcpListener, sync::watch};
 use tokio_util::io::ReaderStream;
@@ -98,20 +101,23 @@ fn file_error(error: io::Error) -> Response {
 fn create_watcher(
     directory: &Path,
     reload_tx: watch::Sender<u64>,
-) -> io::Result<RecommendedWatcher> {
-    let mut watcher =
-        notify::recommended_watcher(move |result: Result<notify::Event, notify::Error>| {
-            if result.is_ok() {
-                reload_tx.send_modify(|generation| {
-                    *generation = generation.wrapping_add(1);
-                });
-            }
-        })
-        .map_err(io::Error::other)?;
-    watcher
+) -> io::Result<Debouncer<RecommendedWatcher>> {
+    let mut debouncer = new_debouncer(Duration::from_millis(100), move |result| {
+        if matches!(
+            result,
+            Ok(DebouncedEventBatch::Events(_)) | Ok(DebouncedEventBatch::Rescan)
+        ) {
+            reload_tx.send_modify(|generation| {
+                *generation = generation.wrapping_add(1);
+            });
+        }
+    })
+    .map_err(io::Error::other)?;
+    debouncer
+        .watcher()
         .watch(directory, RecursiveMode::Recursive)
         .map_err(io::Error::other)?;
-    Ok(watcher)
+    Ok(debouncer)
 }
 
 pub(crate) async fn run() -> Result<(), Box<dyn Error>> {

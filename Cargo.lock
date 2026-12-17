@@ -526,6 +526,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "notify-debouncer-mini"
+version = "0.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2ce20d2a4f7b6929982f96f746c979fbb7450194350c88694b398aec6b73eae2"
+dependencies = [
+ "log",
+ "notify",
+ "notify-types",
+]
+
+[[package]]
 name = "notify-types"
 version = "2.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -730,7 +741,7 @@ dependencies = [
  "clap",
  "futures-util",
  "mime_guess",
- "notify",
+ "notify-debouncer-mini",
  "percent-encoding",
  "serde",
  "tokio",
